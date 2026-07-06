@@ -1,0 +1,14 @@
+# Local Home Assistant runtime state.
+dev/ha-config/**
+!dev/ha-config/
+!dev/ha-config/.gitignore
+
+# Python/tooling caches.
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Frontend dependencies/build output, once the card is scaffolded.
+node_modules/
+dist/

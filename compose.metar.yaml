@@ -1,0 +1,5 @@
+services:
+  homeassistant:
+    volumes:
+      - ../ha-metar-weather/custom_components/ha_metar_weather:/config/custom_components/ha_metar_weather:ro
+

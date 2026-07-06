@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Map Layer Demo Alt",
+        "description": "Set up a second local generated tile provider for map-layer smoke tests."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Map Layer Demo Alt is already configured."
+    }
+  }
+}

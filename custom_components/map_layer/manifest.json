@@ -1,0 +1,11 @@
+{
+  "domain": "map_layer",
+  "name": "Map Layer",
+  "codeowners": [],
+  "config_flow": true,
+  "documentation": "https://github.com/benjamin-pilgrim/homeassistant-map-layer",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/benjamin-pilgrim/homeassistant-map-layer/issues",
+  "requirements": [],
+  "version": "0.0.1"
+}

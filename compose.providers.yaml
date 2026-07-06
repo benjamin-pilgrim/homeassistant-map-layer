@@ -1,0 +1,8 @@
+services:
+  homeassistant:
+    volumes:
+      - ../homeassistant-map-layer-osm/custom_components/map_layer_osm:/config/custom_components/map_layer_osm:ro
+      - ../homeassistant-map-layer-nasa-gibs/custom_components/map_layer_nasa_gibs:/config/custom_components/map_layer_nasa_gibs:ro
+      - ../homeassistant-map-layer-eumetview/custom_components/map_layer_eumetview:/config/custom_components/map_layer_eumetview:ro
+      - ../homeassistant-map-layer-ord-opera/custom_components/map_layer_ord_opera:/config/custom_components/map_layer_ord_opera:ro
+      - ../homeassistant-map-layer-rainviewer/custom_components/map_layer_rainviewer:/config/custom_components/map_layer_rainviewer:ro

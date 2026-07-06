@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Map Layer Demo",
+        "description": "Set up a local generated tile provider for map-layer smoke tests."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Map Layer Demo is already configured."
+    }
+  }
+}

@@ -1,0 +1,5 @@
+services:
+  homeassistant:
+    volumes:
+      - ./tests/fixtures/custom_components/map_layer_demo:/config/custom_components/map_layer_demo:ro
+      - ./tests/fixtures/custom_components/map_layer_demo_alt:/config/custom_components/map_layer_demo_alt:ro

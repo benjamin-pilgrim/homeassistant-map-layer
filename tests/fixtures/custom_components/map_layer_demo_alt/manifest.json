@@ -1,0 +1,11 @@
+{
+  "domain": "map_layer_demo_alt",
+  "name": "Map Layer Demo Alt",
+  "dependencies": ["map_layer"],
+  "codeowners": [],
+  "config_flow": true,
+  "documentation": "https://github.com/ben/homeassistant-map-layer",
+  "iot_class": "local_push",
+  "requirements": [],
+  "version": "0.0.1"
+}

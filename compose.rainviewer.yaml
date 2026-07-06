@@ -1,0 +1,4 @@
+services:
+  homeassistant:
+    volumes:
+      - ../homeassistant-map-layer-rainviewer/custom_components/map_layer_rainviewer:/config/custom_components/map_layer_rainviewer:ro
