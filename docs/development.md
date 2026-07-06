@@ -150,14 +150,29 @@ entities can be used in the card's `entities:` marker overlay.
 
 ## Frontend Iteration
 
-The card is served by the integration through this static path:
+The card is published as a separate HACS Dashboard repository:
+
+```text
+../homeassistant-map-layer-card
+```
+
+For local development, copy the card bundle into that sibling repo after editing
+the integration-served development copy:
+
+```sh
+cp custom_components/map_layer/frontend/map-layer-card.js \
+  ../homeassistant-map-layer-card/dist/homeassistant-map-layer-card.js
+```
+
+The integration still serves a development/backcompat copy through this static
+path:
 
 ```text
 /api/map_layer/static/map-layer-card.js
 ```
 
-Register that URL as a Lovelace module resource while developing, unless the
-integration implements automatic resource management:
+Register either the HACS-installed dashboard resource or the local development
+URL as a Lovelace module resource while developing:
 
 ```text
 Settings > Dashboards > Resources > Add Resource

@@ -12,13 +12,15 @@ container development loop.
 Backend smoke testing uses dev-only demo providers mounted by
 `compose.e2e.yaml` and verified with `scripts/e2e_smoke.py`.
 
-Provider packages live in sibling repositories so each integration can be
-published to HACS independently. This repo ships only the core `map_layer`
-integration and its bundled Lovelace card.
+Provider packages and the Lovelace card live in sibling repositories so each
+piece can be published to HACS under the correct category. This repo ships the
+core `map_layer` integration.
 
-To view the map-layer card in Home Assistant, register
-`/api/map_layer/static/map-layer-card.js` as a JavaScript module dashboard
-resource and add:
+Install the dashboard card separately from:
+
+<https://github.com/benjamin-pilgrim/homeassistant-map-layer-card>
+
+Then add:
 
 ```yaml
 type: custom:map-layer-card
@@ -45,8 +47,8 @@ entities:
     color: "#1e88e5"
 ```
 
-The current card uses vendored Leaflet assets served by the integration. It
-renders a neutral grid by default, lets users enable multiple provider overlays,
-and exposes per-layer opacity plus one global map timeline. Explicit base maps,
+The card uses vendored Leaflet assets served by this integration. It renders a
+neutral grid by default, lets users enable multiple provider overlays, and
+exposes per-layer opacity plus one global map timeline. Explicit base maps,
 center/zoom, entity lists, markers, popups, and dashboard-specific values belong
 in Home Assistant dashboard configuration, not in this repository.
