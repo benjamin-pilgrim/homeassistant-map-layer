@@ -96,6 +96,7 @@ class MapLayerCard extends HTMLElement {
   }
 
   async _loadLayers() {
+    const previous = this._map && this._layers;
     this._preloadRequestId += 1;
     try {
       const result = await this._hass.callWS({ type: "map_layer/list_layers" });
@@ -103,11 +104,22 @@ class MapLayerCard extends HTMLElement {
       this._initializeLayerState();
       this._error = null;
     } catch (err) {
-      this._layers = [];
       this._error = err && err.message ? err.message : String(err);
+      if (previous) {
+        this._scheduleLayerRefresh();
+        return;
+      }
+      this._layers = [];
+      this._render();
+      return;
     }
-    this._render();
-    await this._refreshVisibleTemplates();
+    if (previous) {
+      this.querySelector(".layer-notices").innerHTML =
+        this._renderZoomWarnings() + this._renderMapNotice();
+    } else {
+      this._render();
+    }
+    await this._refreshVisibleTemplates({ previous });
     this._scheduleLayerRefresh();
   }
 
@@ -147,7 +159,7 @@ class MapLayerCard extends HTMLElement {
     this._syncGlobalTime();
   }
 
-  async _refreshVisibleTemplates({ timeOnly = false } = {}) {
+  async _refreshVisibleTemplates({ timeOnly = false, previous } = {}) {
     if (!this._hass || !this._layers) return;
 
     const requestId = ++this._templateRequestId;
@@ -163,7 +175,7 @@ class MapLayerCard extends HTMLElement {
       return;
     }
 
-    const showLoading = !timeOnly && Boolean(refreshLayers.length);
+    const showLoading = !previous && !timeOnly && Boolean(refreshLayers.length);
     if (showLoading) {
       this._tileLoading = true;
       this._setMapLoading(true);
@@ -178,6 +190,16 @@ class MapLayerCard extends HTMLElement {
           const time = this._layerHasTimeDimension(layer)
             ? this._resolveLayerTime(layer)
             : null;
+          const key = this._layerKey(layer);
+          const current = this._tileTemplates.get(key);
+          const oldLayer = previous?.find((item) => this._layerKey(item) === key);
+          if (oldLayer && current && Date.parse(current.expires_at) > Date.now() + 30_000 &&
+              (current.dimensions?.time ?? null) === time &&
+              JSON.stringify(oldLayer) === JSON.stringify(layer)) {
+            nextTemplates.set(key, current);
+            templateExpiries.push(this._templateRefreshAt(current));
+            return;
+          }
           const cacheKey = time ? this._templateCacheKey(layer, time) : "";
           const preloaded = cacheKey ? this._preloadedTileTemplates.get(cacheKey) : null;
           const template = preloaded || await this._requestTileTemplate(layer, time);
@@ -231,8 +253,7 @@ class MapLayerCard extends HTMLElement {
             aria-label="Map layer preview"
           >
             <div class="leaflet-map"></div>
-            ${this._renderZoomWarnings()}
-            ${this._renderMapNotice()}
+            <div class="layer-notices">${this._renderZoomWarnings()}${this._renderMapNotice()}</div>
             <div class="map-status tile-status" role="status" ${this._tileLoading ? "" : "hidden"}>Loading map tiles...</div>
             <button class="fullscreen-button" type="button" title="Toggle fullscreen" aria-label="Toggle fullscreen">⛶</button>
           </div>
@@ -541,6 +562,7 @@ class MapLayerCard extends HTMLElement {
     const map = L.map(container, {
       attributionControl: true,
       crs: L.CRS.EPSG3857,
+      fadeAnimation: false,
       center: this._center(),
       zoom: this._zoom(),
       minZoom: 0,
@@ -659,7 +681,8 @@ class MapLayerCard extends HTMLElement {
       const tileLayer = L.tileLayer(urlTemplate, tileLayerOptions);
       tileLayer._mapLayerBounds = boundsSignature;
       tileLayer._mapLayerVisible = !existing;
-      tileLayer.on("tileerror", () => this._scheduleImmediateTemplateRefresh());
+      // Image errors don't distinguish missing tiles from expired credentials.
+      // Renew templates on their expiry schedule, never on individual tile errors.
       if (existing) {
         const finishTransition = () => {
           if (this._leafletLayers.get(key) !== tileLayer) return;
@@ -1000,13 +1023,6 @@ class MapLayerCard extends HTMLElement {
       }
     }
     return expiries;
-  }
-
-  _scheduleImmediateTemplateRefresh() {
-    this._clearTemplateRefreshTimer();
-    this._templateRefreshTimer = window.setTimeout(() => {
-      this._refreshVisibleTemplates();
-    }, 250);
   }
 
   _clearTemplateRefreshTimer() {

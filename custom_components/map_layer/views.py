@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from base64 import b64decode
 from pathlib import Path
 
 from aiohttp import web
@@ -13,6 +14,19 @@ from .const import DOMAIN
 from .registry import LayerNotFoundError, MapLayerError, ProviderNotFoundError
 from .runtime import async_get_runtime
 from .tile_coords import valid_tile_coordinates, wrap_x_coordinate
+
+# Leaflet sizes the image to the tile. A 204 instead triggers an image error.
+_EMPTY_TILE = b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII="
+)
+
+
+def _empty_tile() -> web.Response:
+    return web.Response(
+        body=_EMPTY_TILE,
+        content_type="image/png",
+        headers={"Cache-Control": "private, no-store"},
+    )
 
 
 class MapLayerCardView(HomeAssistantView):
@@ -85,7 +99,7 @@ class MapLayerTileView(HomeAssistantView):
             y=y_int,
             bounds=record.bounds,
         ):
-            return web.Response(status=204)
+            return _empty_tile()
 
         try:
             tile = await runtime.registry.async_get_tile(
@@ -103,7 +117,7 @@ class MapLayerTileView(HomeAssistantView):
             return web.Response(status=502)
 
         if tile.status == 204:
-            return web.Response(status=204)
+            return _empty_tile()
         if tile.status != 200:
             return web.Response(status=tile.status)
 
